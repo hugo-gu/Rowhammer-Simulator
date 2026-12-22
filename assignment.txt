@@ -1,0 +1,112 @@
+In this assignment, each team of two will investigate a published hardware-security attack and a published defence designed to address that attack or attack class. The goal is to move beyond simply reading papers and instead understand how an attack works, how a defence responds, and whether the core ideas can be reproduced experimentally.
+
+Each team will work in two roles. The Red Team will focus on the attack: the targeted hardware or system, the weakness being exploited, the trigger or precondition, the payload or observable effect, and the resulting security impact. The Blue Team will focus on the defence: how the published method detects, prevents, or tolerates the attack, what assumptions it makes, and what cost or limitation it introduces. Both team members are expected to understand both sides of the problem.
+
+ 
+
+Round 1: Attack–Defence Selection
+In the first round, your task is to identify a suitable pair of published papers:
+
+one paper describing a hardware-security attack;
+one paper describing a defence that directly addresses that attack or the same attack class.
+Your chosen pair must form a clear technical relationship. You should be able to explain the pair using the following statement:
+
+The attack exploits ________. The defence attempts to detect, prevent, or mitigate this by ________.
+
+Suitable topics include Hardware Trojans, fault injection, timing and power side channels, RowHammer, cache attacks, logic locking, speculative-execution attacks, IP piracy and cloning, redundancy-based attacks, and related hardware-security problems.
+
+For Round 1, each team must record the attack and defence papers, full citation information, DOI or source link, target system, attack mechanism, security impact, defence mechanism, available code or datasets, expected tools, and a proposed implementation plan.
+
+The implementation plan is important. You are not required to reproduce a very large research platform exactly, but you must explain how you intend to demonstrate the core mechanism of both the attack and the defence.
+
+Round 2: Reproduction and Implementation
+After the topic has been approved, the team will move to implementation.
+
+The experimental sequence should follow:
+
+Clean System → Attacked System → Defended System → Re-Attack
+
+First, build or run a clean baseline and verify the expected normal behaviour. Next, the Red Team should reproduce the central attack mechanism and provide measurable evidence that the attack succeeded. This may be a wrong output, delayed output, leaked information, memory corruption, missed deadline, fault, or another observable security failure.
+
+The Blue Team should then implement the central mechanism of the published defence. The defence may be reproduced directly from the paper or implemented as a faithful simplified version when the complete research setup is not practical for the course.
+
+Bonus: If, the Red Team must attack the defended system again. The team must compare the results before and after the defence and determine whether the defence successfully prevented, detected, reduced, or tolerated the attack.
+
+Reproduction Scope
+Not every published hardware-security paper can be reproduced exactly in a teaching laboratory. Some experiments require specialised processors, FPGA boards, measurement equipment, physical fault-injection tools, or proprietary hardware.
+
+For this reason, reproductions may fall into one of the following categories:
+
+Level 0: Original or near-original experimental setup.
+Level 1: Same published method using a smaller benchmark or reduced configuration.
+Level 2: Same core attack/defence mechanism implemented using a simplified model.
+Level 3: Conceptual demonstration of the mechanism only.
+
+You must clearly state which level applies to your project. A simplified reproduction is acceptable when it preserves the essential mechanism of the published work.
+
+Evidence and Measurements
+Simply stating that an attack or defence “worked” is not sufficient. Your project must include evidence.
+
+Depending on the topic, suitable evidence may include:
+
+Verilog simulation waveforms;
+output values before and after the attack;
+latency or clock-cycle measurements;
+fault or error counts;
+attack success rate;
+detection rate;
+memory corruption events;
+recovered information;
+defence overhead;
+Python plots or experimental tables.
+Where possible, compare at least the following:
+Condition	Result
+Clean system	Expected normal behaviour
+Attacked system	Observable security failure
+Attacked + defence	Protected, detected, reduced, or unchanged
+Use of Published Code
+You are encouraged to use public research repositories, datasets, and author-provided implementations when available.
+
+However, your team must clearly record:
+
+what code or data came from the original authors;
+which repository/version/commit was used;
+what your team changed or added;
+whether the published instructions were sufficient to reproduce the result.
+Simply downloading and running an existing repository without understanding or modifying the experiment is not sufficient.
+
+What Must Be Submitted
+Each team should submit:
+
+Attack–Defence Proposal
+The selected attack paper, defence paper, technical relationship, and implementation plan.
+
+Source Code / Experimental Files
+Organised so that the clean, attacked, and defended versions can be identified.
+
+Experimental Evidence
+Waveforms, tables, plots, screenshots, or measured results.
+
+Final Report
+Approximately 5–6 pages describing the attack, defence, implementation, results, comparison, and limitations.
+
+Presentation and Demonstration
+The Red Team should demonstrate the attack. The Blue Team should demonstrate the defence. The team should then discuss whether the defence was effective.
+
+A recommended project structure is:
+
+project/
+│
+├── clean/
+├── attack/
+├── defence/
+├── testbench_or_experiments/
+├── results/
+└── README.txt
+
+By the end of the assignment, your team should be able to answer four questions clearly:
+
+What weakness does the attack exploit?
+What observable effect proves that the attack worked?
+How does the published defence attempt to stop or detect it?
+What happens when the same attack is applied after the defence is introduced?
