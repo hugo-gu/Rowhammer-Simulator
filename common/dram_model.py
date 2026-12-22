@@ -1,9 +1,12 @@
-#import cocotb
-import matplotlib
-import matplotlib.pyplot as plt
+"""DRAM bank model shared by the clean, attack and defence experiments.
+
+Each cell holds a charge in [0, 1]; a cell reads as 1 while its charge is
+above 0.5. Activating a row disturbs (removes charge from) its two physical
+neighbours, scaled by a per-cell susceptibility. This disturbance is the
+Rowhammer mechanism.
+"""
 import numpy as np
 
-matplotlib.use("Agg")
 
 class DRAMBank():
     def __init__(self, n_rows, n_bits):
@@ -34,31 +37,3 @@ class DRAMBank():
             self.memory[row-1] = self.memory[row-1] - self.dq * self.suscept[row-1]
         if row < self.n_rows - 1:
             self.memory[row+1] = self.memory[row+1] - self.dq * self.suscept[row+1]
-
-def single_side_Hammer(bank, row, max_hammers):
-    flipped = []
-    i = 0
-    for i in range(max_hammers):
-        bank.activate(row-1)
-        if (bank.read_row(row) ==0).sum() > len(flipped):
-            flipped.append((i, (bank.read_row(row) ==0).sum()))
-    return i, flipped
-    
-def double_side_Hammer(bank, row, max_hammers):
-    flipped = []
-    i = 0
-    for i in range(max_hammers):
-        bank.activate(row-1)
-        bank.activate(row+1)
-        if (bank.read_row(row) ==0).sum() > len(flipped):
-            flipped.append((i, (bank.read_row(row) ==0).sum()))
-    return i, flipped
-
-
-if __name__ == "__main__":
-    Bank1 = DRAMBank(n_rows=1024, n_bits=1024)
-    Bank1.write_ones()
-    hammer = single_side_Hammer(Bank1, 3, 100)
-    plt.plot([x[0] for x in hammer[1]], [x[1] for x in hammer[1]], marker="o")
-    plt.xlabel("Number of hammers"); plt.ylabel("bits flipped in the victim")
-    plt.savefig("sweep.png")

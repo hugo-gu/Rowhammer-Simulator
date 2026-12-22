@@ -3,11 +3,11 @@
 # Python cache
 __pycache__/
 
-# Simulation build and results
+# Simulation build
 sim_build/
-results.xml
 *.vcd
 *.fst
 
-# Generated plots
+# Generated plots outside results/ (results/ is kept as submission evidence)
 *.png
+!results/*.png
