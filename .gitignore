@@ -11,3 +11,6 @@ sim_build/
 # Generated plots outside results/ (results/ is kept as submission evidence)
 *.png
 !results/*.png
+
+# IDE clutter
+.idea/

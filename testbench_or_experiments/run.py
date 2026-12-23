@@ -1,14 +1,16 @@
 """Build and run the RTL co-simulations with Icarus Verilog.
 
 Usage (from the repository root):
-    python testbench_or_experiments/run.py           # clean + attack
+    python testbench_or_experiments/run.py           # all four conditions
     python testbench_or_experiments/run.py clean
     python testbench_or_experiments/run.py attack
+    python testbench_or_experiments/run.py defended_clean
+    python testbench_or_experiments/run.py defence    # re-attack with TRR
 """
-import sys
+import argparse
 from pathlib import Path
 
-from cocotb_tools.runner import get_runner
+from cocotb_tools.runner import get_runner, get_results
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -17,11 +19,12 @@ ROOT = HERE.parent
 EXPERIMENTS = {
     "clean":  (ROOT / "clean" / "benign.v",    "benign",   "clean_test"),
     "attack": (ROOT / "attack" / "attacker.v", "attacker", "hammer_test"),
-    # "defence": add the defended system here once it exists.
+    "defended_clean": (ROOT / "clean" / "benign.v", "benign", "protected_test"),
+    "defence": (ROOT / "attack" / "attacker.v", "attacker", "defence_test"),
 }
 
 
-def run(name):
+def run(name, interval=4):
     source, toplevel, testcase = EXPERIMENTS[name]
     build_dir = ROOT / "sim_build" / name
     runner = get_runner("icarus")
@@ -31,20 +34,29 @@ def run(name):
         build_dir=build_dir,
         waves=True,
     )
-    runner.test(
+    xml = runner.test(
         hdl_toplevel=toplevel,
         test_module="bridge",
         testcase=testcase,
         test_dir=HERE,
+        extra_env={"TRR_INTERVAL": str(interval)},
         build_dir=build_dir,
         results_xml=str(ROOT / "results" / f"{name}_results.xml"),
         waves=True,
     )
+    if get_results(xml) != (1, 0):
+        raise SystemExit(f"{name} failed. See {xml}")
 
 
 if __name__ == "__main__":
-    names = sys.argv[1:] or list(EXPERIMENTS)
-    for n in names:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("names", nargs="*", help=", ".join(EXPERIMENTS))
+    parser.add_argument("--interval", type=int, default=4, help="ACTs per TRR opportunity")
+    args = parser.parse_args()
+    if args.interval < 1:
+        parser.error("--interval must be positive")
+    (ROOT / "results").mkdir(exist_ok=True)
+    for n in args.names or EXPERIMENTS:
         if n not in EXPERIMENTS:
-            sys.exit(f"unknown experiment '{n}', choose from {list(EXPERIMENTS)}")
-        run(n)
+            parser.error(f"unknown experiment '{n}', choose from {list(EXPERIMENTS)}")
+        run(n, args.interval)
